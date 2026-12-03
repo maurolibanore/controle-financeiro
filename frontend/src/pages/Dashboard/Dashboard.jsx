@@ -23,6 +23,12 @@ const Dashboard = () => {
     const [resumo, setResumo] = useState(null);
     const [transacoes, setTransacoes] = useState([]);
     const [modalInsights, setModalInsights] = useState(false);
+    const debounceRef = useRef(null);
+
+    const recarregarComDebounce = () => {
+        if (debounceRef.current) clearTimeout(debounceRef.current);
+        debounceRef.current = setTimeout(() => carregarDados(), 500);
+    };
 
     useEffect(() => {
         if (carteiras.length === 0) {
@@ -36,7 +42,7 @@ const Dashboard = () => {
         } else if (carteiras.length === 0) {
             setCarregando(false);
         }
-    }, [carteiraAtiva]);
+    }, [carteiraAtiva?.id]);
 
     useEffect(() => {
         if (!carteiraAtiva) return;
@@ -47,22 +53,22 @@ const Dashboard = () => {
             },
             onNovaTransacao: (transacao) => {
                 console.log('Nova transação recebida:', transacao);
-                carregarDados();
+                recarregarComDebounce();
             },
             onTransacaoAtualizada: (transacao) => {
                 console.log('Transação atualizada:', transacao);
-                carregarDados();
+                recarregarComDebounce();
             },
             onTransacaoDeletada: (id) => {
                 console.log('Transação deletada:', id);
-                carregarDados();
+                recarregarComDebounce();
             }
         });
         
         return () => {
             eventoService.desconectar();
         };
-    }, [carteiraAtiva]);
+    }, [carteiraAtiva?.id]);
 
     const carregarDados = async () => {
         setCarregando(true);

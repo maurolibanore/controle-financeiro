@@ -36,6 +36,7 @@ class EventoService {
 
         this.eventSource.onerror = (erro) => {
             console.error('Erro na conexão SSE:', erro);
+            this.desconectar();
         };
     }
 
